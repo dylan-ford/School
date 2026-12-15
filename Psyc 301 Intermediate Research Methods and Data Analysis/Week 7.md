@@ -59,3 +59,22 @@ Statistical Review
 
 
 Lecture Testing Mean Differences
+- knowing the parameters of μ = 65 and σ = 10, a = /05 two tailed so Zcrit is +-1.96
+- intervention sample: n=30 and sample mean: x = 55.53, s = 10
+- is 55.53 significantly different from 65?
+	- Calculating z score for the sample mean: Z = (sample mean - population mean) / population standard deviation
+	- (55.53 - 65) / 10 - sqr30 = -5.19 -> this is less than -1.96 so its significant and therefore reject null
+- custom function for a z test:
+- z.test <- function(x, mu, sigma, alpha - .05){
+	- z <- (mean(x) - mu)/(sigma/sqrt(length(x)))
+	- p <- pnorm(q = z, mean = 0, sd = 1)
+	- out <- data.frame(xbar = mean(x),
+		- z = z,
+		- p.val = p,
+		- sig = if(p <= alpha/s | p >= (1-alpha/2)) TRUE else FALSE)
+	- return(out)
+- }
+
+- Effect size:
+	- large sample sizes can produce significant statistics with little practical importance; tells how practically important the difference between sample and population mean is (in standard deviations, 0.8+ is a large effect)
+	- 
