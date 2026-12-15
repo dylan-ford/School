@@ -26,6 +26,6 @@ Testing mean differences
 - T-test/T family
 	- T is a family of normal distributions
 	- its a different curve depending on our sample size, instead of Z which has a static table
-	- t will flatten with the less information that it has. Once you reach a sufficiently large population, it becomes like Z (at infinitep ople/full population, it becomes 1.96 just like Z)
+	- t will flatten with the less information that it has. Once you reach a sufficiently large population, it becomes like Z (at infinite people/full population, it becomes 1.96 just like Z)
 	- ![[Pasted image 20261117031724.png]]
 	- standard error denominator has been replaced with S )instead of sigma) which is the *estimated* standard error
