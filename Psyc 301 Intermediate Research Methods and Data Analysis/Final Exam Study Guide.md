@@ -26,7 +26,8 @@ Z-test
 	- }
 
 T-test Family
-- t is a family of normal distributions which change depending on sample size, The less information we have the wider tcrit vlues are
+- t is a family of normal distributions which change depending on sample size, The less information we have the wider tcrit values are
+- T-tests evaluate sample means against known standards or compare two sample means when population standard deviations are unknown.
 - one-sample t-Test
 	- compare 1 sample mean to benchmark mu$$t = \frac{\bar{X} - \mu}{s_{\bar{X}}} = \frac{\bar{X} - \mu}{s / \sqrt{n}}$$
 	- t.test(dat$CARS, mu = 65)
@@ -41,6 +42,229 @@ T-test Family
 	- compare observations obtained from same participants across time (pre/post test)
 	- The analysis then proceeds identically to a one-sample $t$-test on difference scores against a benchmark of $0$:
 	- mod <- t.test(rmt_dat$post, rmt_dat$pre, paired = TRUE)
+- problems with the t-tests
+	- Familywise error rate: we are able to compare 2 group means, but we often will have more than 2 groups to compare. Each t-test is conducted with a type 1 error rate of 5%, and if we were to compare each group to each other this 5% error rate would multiply
 
 ANOVA (One-Way Analysis of Variance)
-- 
+- Bypasses familywise error by conducting a single omnibus test that partitions total variation into between-group and within-group components
+	- ANOVA compares the variance (mean square) between group means and variance within groups
+- Assumes that all samples come from the same population and therefore should only have slightly different means
+- We compute the sum of squares between from the squared differences of the mean of each group and the grand mean 
+	- Grand mean: the overall average of every single data point across all groups combined
+- **Total Sum of Squares (**$SS_{Total}$**)**: Measures overall score dispersion around the grand mean $\bar{X}_{gm}$. $$SS_{Total} = \sum (X_{ij} - \bar{X}_{gm})^2, \quad df_{Total} = N - 1$$
+- **Between-Groups Sum of Squares (**$SS_B$**)**: Measures differences between group means and the grand mean (reflects treatment effects + chance error). $$SS_B = \sum n_j (\bar{X}_j - \bar{X}_{gm})^2, \quad df_B = k - 1$$
+- **Within-Groups Sum of Squares (**$SS_W$ **or** $SS_{Res}$**)**: Measures individual score dispersion within each group around its own group mean (reflects pure error / individual differences). $$SS_W = \sum (X_{ij} - \bar{X}_j)^2, \quad df_W = N - k$$
+- **Mean Squares (**$MS$**)**: Variance estimates obtained by dividing $SS$ by degrees of freedom:
+- This is one estimate of the population variance assumed by the null hypothesis.
+- So we can combine the spread within each group into one super-estimate of the spread by adding the Sums of Squares within each group ( ) together, and dividing by the degrees of freedom within:$$MS_B = \frac{SS_B}{k - 1}, \quad MS_W = \frac{SS_W}{N - k}$$
+- **The** $F$**-Ratio**: 
+- The calculated test statistic comparing between-group variance to within-group variance
+	- Fcrit is the cutoff value from the F-distribution that your F-ration must clear to reject the null
+- If all samples came from the same null population we would expect this ratio to be ~1
+- If its greater than Fcrit (dfbetween, dfwithin) then we reject the null hypothesis and conclude that somewhere there is a difference between these means
+- $$F = \frac{MS_B}{MS_W}$$ Under $H_0$ (no treatment effect), $MS_B \approx MS_W$, yielding $F \approx 1$. When treatment effects exist, $MS_B > MS_W$, driving $F > 1$.
+- Anova assumptions with these tests:
+	- independent observations: each participants score must be independent of others
+	- normality: the dependent variable should be normally distributed within each population cell
+	- homogeneity of variance: population variances across all (k = number of groups) groups must be equal
+		- divide the max group variance by the min group variance, result should be < 4 if groups are of similar size and < 2 if very different sizes
+- Significant ANOVA tells us there may be differences of interest between the groups but doesn't say which, Post-Hoc tests allow us to follow-up and test for significant comparisons
+	- Pairwise tests that compare groups and use a stricter rejection criteria so the familywise error rate doesn't increase
+	- Bonferroni
+		- controls type 1 errors but is conservative; each test is evaluated against a/n instead of a (n = number of tests)
+	- Tukey Honestly Significant Difference
+		- better power than Bonferroni
+- One-way ANOVA
+	- used to find out if  k > 2 categorical group means differ simultaneously
+	- *Do the average scores of more than 2 independent categories (treatment groups) differ from each other
+
+Two-Way Factorial ANOVA, Interaction Mechanics, and Visualization
+- Factorial ANOVA evaluates two or more categorical independent variables simultaneously; 2x5 of age (young vs old) across processing depth (counting, rhyming, adjective, imagery, intentional)
+	- Allows researchers to test multiple different questions in a single model: whether the effect of condition is independent of age or whether there is interaction between condition and age
+- Main hypothesis tests of a Two-way Anova
+	- Main effect of factor A
+		- H0: population means across levels of factor A are equal
+	- Main effect of Factor B
+		- H0 population means across levels of factor B are equal
+	- Interaction effect (A x B)
+		- H0 the effect of Factor A is consistent across all levels of Factor B (no interaction)
+- Golden rule of interaction interpretation
+	- always check significance of the interaction term first. if A x B is statistically significant, main effects cannot be interpreted in isolation because the impact of one factor depends entirely on the level of the second factor
+- Repeated measures ANOVA (RM-ANOVA)
+	- ANOVA where there is a dependency between some scores
+- Analysis of covariance (ANCOVA)
+	- ANOVA model with an addition of a "covariate" or a continuous variable we want to statistically control for
+	- the effect of the covariate is not of primary interest and we want to remove its influence
+- Multivariate ANOVA (MANOVA)
+	- multiple response variables
+	- can we think about how the grouping variables differentiate among the p response variables taken together?
+- Summary:
+	- t-test
+		- 1 or 2 groups
+		- 1 categorical independent variable with 2 levels
+		- dependent variable: continuous
+	- one-way ANOVA
+		- single factor
+		- 1 categorical independent variable with k > 2 levels
+		- dependent variable: continuous
+	- factorial ANOVA
+		- crossed factors
+		- 2+ categorical independent variables (main effects + interaction)
+		- dependent variable: continuous
+
+Interactions, correlation, and regression
+- what if both variables are continuous
+	- how do we quantify how two variables change together (correlation)
+		- Correlation: statistical technique used to estimate and describe the relationship between two (typically continuous) variables, by looking at the covariance between the variables
+	- how do we use one continuous variable to predict another (regression)
+		- Regression: uses the above information to make predictions about one variable based upon the other
+	- ex. yearly income and years of education, beer sales and temperature, age of a car and its value at resale
+- Pearson product-moment correlation coefficient
+	- r has 2 properties:
+		- direction - positive or negative (as x goes up, what happens to y?)
+		- strength - how far to points scatter? how wide is the bubble drawn around all scatter points?
+- Covariance
+	- variance: average amount of spread around a mean
+	- covariance: a statistic that will get larger when changes in one variable are associated with consistent changes in another
+		- average cross-product deviation
+
+Linear Regression
+- want to see if one or more predictor variables can be used to explain the variance of a response variable
+- predict one variable based on the value of another
+- linear regression hypothesizes a relationship between two continuous variables, one as the predictor (x) one as the predicted (y), and we want to *fit a line to a cloud of data*
+- the properties of a line are that is has a slope and has a point where it crosses the y-intercept
+- Yi = β0 + β1Xi + ϵi
+	- Yi is the value of the outcome for the ith observation
+	- β0 intercept of the line
+	- β1 slope of the line
+	- Xi the value of the predictor for the ith observation
+	- ϵi error term that reflects the difference between our model's predicted Y-value and the actual Y-value for the ith observation
+- The slope looks at the consistency in the relationship between the variables and wells us that if we increase X by 1 unit how much does Y change? rise over run
+	- the correlation of x and y multiplied by the variability in rise over the variability in run
+- the intercept is the value of y when x = 0
+
+- OLS model 
+	- estimates the parameters of a linear regression line by minimizing the sum of squared differences between actual observed values and values predicted by the model
+	- OLS posits that we can take any response variable, and look at its total variation which can be partitioned into predictable variation and unexplained variation or error
+
+
+
+
+
+- One-sample z-test
+	- compare 1 sample mean to a known population with a known alpha
+- One-sample t-test
+	- compare 1 sample mean to a known population with an unknown alpha
+- Independent-samples t-test
+	- compare means of 2 independent groups
+- Paired-samples/dependent t-test
+	- Compare means of 2 matched/paired measurements on the same subjects
+- One-way ANOVA
+	- compare means of 3 or more independent groups
+- Two-way factorial ANOVA
+	- examine main effects and interactions of 2 crossed categorical independent variables
+- Simple linear regression
+	- Evaluate linear association and predict Y from 1 continuous predictor
+- Multiple linear regression
+	- Predict Y from 2 or more continuous and/or categorical predictors
+
+- In ANOVA the tested groups likely have different means when the variance between groups is much higher than the variance within groups
+	- This is the F statistic =variance between groups / variance within groups
+- Can only do ANOVA when the within group variance is the same
+- sample variance = sum of each score - sample mean squared / n-1
+	- sum of scores - sample mean squared is the sum of squares
+
+
+- in a one-sample z-test, if the sample size is quadrupled but the sample mean and hypothesized mean are constant, how to the standard error and calculated absolute z-statistic change?
+	- The standard error decreases by half and the absolute z-statistic doubles$$Z = \frac{\bar{X} - \mu}{\sigma_{\bar{X}}} = \frac{\bar{X} - \mu}{\sigma / \sqrt{n}}$$
+	- The standard error (sigma Xbar - left denominator) measures the standard deviation of the sampling distribution of the mean
+	- Since sample size (n) is inside a square root, quadrupling it reduces the standard error by 2 cutting it in half
+- For a one-sample t-test, degrees of freedom are calculated as df = n-1
+- What are the required statistical assumptions for conducting a standard one-sample z-test?
+	- Observations in the sample must be independent
+	- The sampling distribution of the mean must be normally distributed
+	- The population standard deviation (sigma) is known and assumed unchanged by the treatment
+- What does the resulting Cohen's d from an independent-samples t-test signify about the difference in group means?
+	- It represents the number of standard deviations they are away from each other
+- In a one-way ANOVA, what comparison is made by the omnibus F-ratio?
+	- ANOVA evaluates whether treatment differences exist by forming an F-ratio of mean squares between groups (systematic variance + error) over mean squares within groups (random error variance)
+- In a one-way ANOVA, the proportion of total variance in the dependent variable accounted for by the grouping variable is denoted as n squared, which is calculated as SSbetween / ___
+	- sstotal
+- Tukey HSD post-hoc test:
+	- when an ANOVA yield a statistically significant result (p < .05) it means one of the group means differs from the others but not which; post-hoc tests are conducted afterwards to determine which possible pairs pinpoint the significant difference
+	- The resulting 95% confidence interval represents the range of plausible values for the true population mean difference. When this CI CONTAINS 0, you cannot reject the null hypothesis because a mean difference of 0 is a plausible population value (ex. -8.20 to +0.20)
+	- Post hoc corrections are used to control familywise Type 1 error rates
+- Factorial design
+	- is an experimental framework containing two or more categorical independent variables (called factors)
+	- Two-way factorial ANOVA simultaneously evaluates two categorical independent variables and one continuous dependent variables, allowing researchers to evaluate the independent effects of each factor as well as how the two factors work together all in 1 test
+- Why is omega-squared often preferred over eta-squared as a measure of effect size in ANOVA?
+	- Both quantify the proportion of variance in the dependent variable explained by the categorical independent variable
+	- Eta-squared calculates the raw ratio of between-group sum of squares to total sum of squares
+		- measures the proportional variation in the observed sample accounted for by the grouping factor
+		- eta-squared treats sample variability as if it perfectly reflects the population, thus overestimating the true effect size in the population (sample bias)
+	- Omega-squared applies a penalization based on sample size and degrees of freedom to remove the expected sample error variance
+	- Omega-squared adjusts for sample size and degrees of freedom, providing a less biased estimate of population variance explained
+- Ordinary Least Squares simple linear regression model
+	- Equation: Yi​=β0​+β1​Xi​+ϵi
+		- Yi (outcome/dependent variable) observed score on the continuous response variable for individual i
+		- β0 y-intercept of the line
+		- β1 slope of the line; rate of change in the regression line; how much y is predicted to change for every 1-unit increase in X
+		- Xi (predictor/independent variable) the observed score on the continuous predictor variable for individual i
+		- ϵi error term; random error or residual difference between the observed value Y and the predicted value Y
+- The $F$-Statistic Ratio in Regression
+	- When testing overall model fit using F-statistic you are dividing the mean square regression (explained variance) by the mean square residual (unexplained error variance)
+		- (Sum of squares regression / degrees of freedom 1) / (sum of squares residual / degrees of freedom 2)
+		- df1 = k (number of predictor variables)
+		- df2 = n - k - 1
+- Assumptions of t-tests and ANOVA
+	- Observations are independent of one another
+		- Holds for: one-sample t-tests, independent-samples t-tests, and between-subjects ANOVAs
+		- Violated by: Paired-samples/repeated-measures t-tests, repeated measures ANOVAs
+			- scores across conditions are dependent
+	- Homogeneity of variance (variances within each comparison population are equal)
+		- Holds for: independent-samples t-tests and standard between-subjects ANOVAs
+		- violated by: one-sample t-tests and paired-samples t-tests
+			- these tests evaluate a single sample against a benchmark
+	- Normality within each population/group
+		- Holds for: one-sample t-tests, independent-samples t-tests, and between-subjects ANOVAS
+		- changes for: paired-samples t-tests where normality is evaluated on the paired difference scores
+- cor.test & Pearson correlation coefficient
+	- Pearson's product-moment correlation coefficient (r) is a statistical measure that quantifies the direction and strength of a linear relationship between two continuous variables (+1 a perfect positive linear relationship)
+	- its derived by standardizing sample covariance
+- 95% CI for population mean formula:$$\text{CI}_{95} = \bar{X} \pm (t_{\text{crit}} \times s_{\bar{x}})$$
+	- Xbar is the sample mean
+	- tcrit is the two-tailed critical t-value for degrees of freedom (1.97)
+	- sxbar is the estimated standard error of the mean
+- Statistical power
+	- the probability of correctly rejecting the null hypothesis when H0 is atually false
+	- to increase statistical power a change must make it easier to reject H0 when a true population effect exists
+	- lowering alpha (a) lowers tolerance for type 1 error, requiring stronger sample evidence before you are willing to declare a result statistically significant making H0 harder to reject, increasing type 2 error (reducing statistical power)
+	- smaller population standard deviation reduces individual score variation which directly shrinks the standard error. When standard error shrinks the sampeling distributions for H0 and H1 become narrower, reducing the overlap between the 2 distributions, making true sample mean differences stand out against noise
+	- increasing sample size shrinks standard error
+	- ^ larger mean differences
+- one-way ANOVA with 2 groups vs independent-samples t-test
+	- are mathematically equivalent. They both test if 2 population means are equal against the two-tailed alt hypothesis that they differ
+	- The calculated F-statistic from the ANOVA equals the square of the t-statistic from the t-test, and both tests produce identical p-values
+- A 2×5 factorial ANOVA is conducted with a total sample size of N=100. What are the degrees of freedom for the interaction term (dfA×B​)?
+	- interaction df = multiplying df of each individual factor involved in a factorial ANOVA design
+	- (number of factor levels in interaction a - 1)(number of factor levels in interaction b - 1)
+	- (2-1)x(5-1) = (1x4) = 4
+- In linear regression, the distance between an observed score Yi​ and its predicted score Y^i​ is called a residual
+- Key difference between the standard deviation (s) and the standard error of the mean (sx)
+	- Standard deviation measures variability among individual observations, whereas standard error measures variability among sample means across repeated samples
+- Multiple regression is an extension of linear regression used when you want to predict a single continuous outcome variable using two or more predictor variables
+	- linear regression fits a two-dimensional "line of best fit" through a scatter plot, multiple regression model with 2 predictors fits a 3d "plane of best fit"$$Y_i = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + \dots + \beta_k X_{ki} + \epsilon_i$$
+		- Yi: observed score on the continuous outcome variable for observation
+		- B0: the y intercept; predicted value when all predictor variables equal zero
+		- B1, B2, Bk: the partial slope coefficients for each predicto
+		- Ei: residual error term (difference between actual Yi and predicted Yi)
+	- Multiple regression allows us to isolate the unique relationship between a target predictor and the outcome while holding other variables constant
+		- partial slopes: each slope coefficient quantifies the predicted change in Y for a 1 unit increase in Xj, holding all other predictors in the model constant
+		- addresses confounding by allowing researchers to evaluate whether a predictor maintains a statistically significant effect even after accounting for potential confounding variables
+	- MR evaluates hypothesis testing on 2 distinct levels:
+		- Overall model fit
+			- F-statistic: tests whether the full set of predictors taken together explains a statistically significant proportion of variance in the outcome variable
+			- Multiple R2: measures the overall proportion of total variance in Y explained by the combined set of predictors
+		- Individual predictor significance
+			- Each predictor row in the R output receives its own t-statistic and p-value
+			- A predictor can have a significant simple correlation with Y on its own but fail to reach significance in a MR model if its variance overlaps with another predictor already in the model
